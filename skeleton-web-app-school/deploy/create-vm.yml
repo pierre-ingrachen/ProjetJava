@@ -82,5 +82,7 @@
         port: 22
         delay: 10
         timeout: 300
+      
+    - name: afficher l IP  
       ansible.builtin.debug:
-        msg: "VM prête : {{ vm_ip }} (inventory.ini mis à jour)"
+        msg: "VM prête : {{ vm_ip }}"
