@@ -5,7 +5,7 @@
   become: true
   gather_facts: false
   vars:
-    image: aashiq/2048-game
+    image: aashiqq/2048-game
     host_port: 8080        # port ouvert dans Azure (create-vm.yml)
     container_port: 80     # port écouté dans le conteneur : à vérifier sur Docker Hub
 
