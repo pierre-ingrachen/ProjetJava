@@ -20,7 +20,7 @@
     vm_size: Standard_B2ats_v2
     admin_user: azureuser
     # Azure impose 12 caractères min. avec 3 types parmi : minuscule, majuscule, chiffre, symbole
-    admin_password: "NexCloud_1234"
+    admin_password: "ChangeMoi-2026!"
     open_ports: [22, 8080]
     inventory_file: "{{ playbook_dir }}/inventory.ini"
 
@@ -30,10 +30,26 @@
         name: "{{ resource_group }}"
         location: "{{ location }}"
 
+    - name: Réseau virtuel
+      azure.azcollection.azure_rm_virtualnetwork:
+        resource_group: "{{ resource_group }}"
+        name: "{{ vm_name }}-vnet"
+        address_prefixes_cidr:
+          - 10.0.0.0/16
+
+    - name: Sous-réseau
+      azure.azcollection.azure_rm_subnet:
+        resource_group: "{{ resource_group }}"
+        virtual_network_name: "{{ vm_name }}-vnet"
+        name: default
+        address_prefix_cidr: 10.0.0.0/24
+
     - name: VM Ubuntu 22.04
       azure.azcollection.azure_rm_virtualmachine:
         resource_group: "{{ resource_group }}"
         name: "{{ vm_name }}"
+        virtual_network_name: "{{ vm_name }}-vnet"
+        subnet_name: default
         vm_size: "{{ vm_size }}"
         admin_username: "{{ admin_user }}"
         admin_password: "{{ admin_password }}"
