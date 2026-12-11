@@ -19,8 +19,8 @@
     vm_name: planning-repas-vm
     vm_size: Standard_B2ats_v2
     admin_user: azureuser
-    ssh_public_key_file: ~/.ssh/id_ed25519.pub
-    ssh_private_key_file: ~/.ssh/id_ed25519
+    # Azure impose 12 caractères min. avec 3 types parmi : minuscule, majuscule, chiffre, symbole
+    admin_password: "NexCloud_1234"
     open_ports: [22, 8080]
     inventory_file: "{{ playbook_dir }}/inventory.ini"
 
@@ -36,10 +36,8 @@
         name: "{{ vm_name }}"
         vm_size: "{{ vm_size }}"
         admin_username: "{{ admin_user }}"
-        ssh_password_enabled: false
-        ssh_public_keys:
-          - path: "/home/{{ admin_user }}/.ssh/authorized_keys"
-            key_data: "{{ lookup('file', ssh_public_key_file) }}"
+        admin_password: "{{ admin_password }}"
+        ssh_password_enabled: true
         image:
           publisher: Canonical
           offer: 0001-com-ubuntu-server-jammy
@@ -69,10 +67,10 @@
     - name: Générer inventory.ini pour deploy.yml
       ansible.builtin.copy:
         dest: "{{ inventory_file }}"
-        mode: "0644"
+        mode: "0600"
         content: |
           [azure]
-          {{ vm_name }} ansible_host={{ vm_ip }} ansible_user={{ admin_user }} ansible_ssh_private_key_file={{ ssh_private_key_file }} ansible_ssh_common_args='-o StrictHostKeyChecking=accept-new'
+          {{ vm_name }} ansible_host={{ vm_ip }} ansible_user={{ admin_user }} ansible_password='{{ admin_password }}' ansible_become_password='{{ admin_password }}' ansible_ssh_common_args='-o StrictHostKeyChecking=accept-new'
 
     - name: Afficher l'IP
       ansible.builtin.debug:
