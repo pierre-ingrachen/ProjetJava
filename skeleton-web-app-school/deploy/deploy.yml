@@ -1,18 +1,10 @@
-# Installe Docker sur la VM créée par create-vm.yml, récupère l'image
-# aashiqq/2048.game et la lance sur le port 8080 (ouvert dans Azure).
-#
-# Usage :
-#   ansible-playbook deploy-2048.yml -e admin_password='<mot de passe de la VM>'
-- name: Trouver la VM
+# Installe Docker sur la VM, récupère l'image aashiqq/2048.game et la lance
+# sur le port 8080 (ouvert dans Azure par create-vm.yml).
+- name: Déployer 2048
   hosts: all
-  connection: local
-  gather_facts: false
   become: true
-  
+  gather_facts: false
   vars:
-    resource_group: planning-repas-rg
-    admin_user: azureuser
-    admin_password: "ChangeMoi-2026!"
     image: aashiqq/2048.game
     host_port: 8080        # port ouvert dans Azure (create-vm.yml)
     container_port: 80     # port écouté dans le conteneur : à vérifier sur Docker Hub
