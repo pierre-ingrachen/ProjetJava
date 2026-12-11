@@ -22,7 +22,6 @@
     # Azure impose 12 caractères min. avec 3 types parmi : minuscule, majuscule, chiffre, symbole
     admin_password: "ChangeMoi-2026!"
     open_ports: [22, 8080]
-    inventory_file: "{{ playbook_dir }}/inventory.ini"
 
   tasks:
     - name: Groupe de ressources
@@ -36,6 +35,7 @@
         name: "{{ vm_name }}-vnet"
         address_prefixes_cidr:
           - 10.0.0.0/16
+        state: present
 
     - name: Sous-réseau
       azure.azcollection.azure_rm_subnet:
