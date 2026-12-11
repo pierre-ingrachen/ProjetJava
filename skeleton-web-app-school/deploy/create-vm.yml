@@ -16,7 +16,7 @@
   vars:
     resource_group: planning-repas-rg2   # groupe dédié : ne rien y mettre d'autre
     location: belgiumcentral
-    vm_name: planning-repas-vm
+    vm_name: repas-vm
     vm_size: Standard_B2ats_v2
     admin_user: azureuser
     # Azure impose 12 caractères min. avec 3 types parmi : minuscule, majuscule, chiffre, symbole
