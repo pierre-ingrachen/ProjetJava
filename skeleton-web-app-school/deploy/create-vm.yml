@@ -14,7 +14,7 @@
   connection: local
   gather_facts: false
   vars:
-    resource_group: planning-repas-rg   # groupe dédié : ne rien y mettre d'autre
+    resource_group: planning-repas-rg2   # groupe dédié : ne rien y mettre d'autre
     location: belgiumcentral
     vm_name: planning-repas-vm
     vm_size: Standard_B2ats_v2
