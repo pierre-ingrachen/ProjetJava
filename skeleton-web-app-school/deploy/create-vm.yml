@@ -15,7 +15,7 @@
   gather_facts: false
   vars:
     resource_group: planning-repas-rg   # groupe dédié : ne rien y mettre d'autre
-    location: spaincentral
+    location: belgiumcentral
     vm_name: planning-repas-vm
     vm_size: Standard_B2ats_v2
     admin_user: azureuser
