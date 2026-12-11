@@ -28,6 +28,7 @@
       azure.azcollection.azure_rm_resourcegroup:
         name: "{{ resource_group }}"
         location: "{{ location }}"
+        state: present
 
     - name: Réseau virtuel
       azure.azcollection.azure_rm_virtualnetwork:
@@ -43,6 +44,7 @@
         virtual_network_name: "{{ vm_name }}-vnet"
         name: default
         address_prefix_cidr: 10.0.0.0/24
+        state: present
 
     - name: VM Ubuntu 22.04
       azure.azcollection.azure_rm_virtualmachine:
@@ -62,6 +64,7 @@
         managed_disk_type: StandardSSD_LRS
         os_disk_size_gb: 64
         open_ports: "{{ open_ports }}"
+        state: present
 
     # Le groupe de ressources est dédié à la VM : il n'y a qu'une IP publique dedans.
     - name: Récupérer l'IP publique
@@ -79,15 +82,5 @@
         port: 22
         delay: 10
         timeout: 300
-
-    - name: Générer inventory.ini pour deploy.yml
-      ansible.builtin.copy:
-        dest: "{{ inventory_file }}"
-        mode: "0600"
-        content: |
-          [azure]
-          {{ vm_name }} ansible_host={{ vm_ip }} ansible_user={{ admin_user }} ansible_password='{{ admin_password }}' ansible_become_password='{{ admin_password }}' ansible_ssh_common_args='-o StrictHostKeyChecking=accept-new'
-
-    - name: Afficher l'IP
       ansible.builtin.debug:
         msg: "VM prête : {{ vm_ip }} (inventory.ini mis à jour)"
