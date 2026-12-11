@@ -3,35 +3,10 @@
 #
 # Usage (depuis skeleton-web-app-school/deploy) :
 #   ansible-playbook deploy.yml -e admin_password='<mot de passe de la VM>'
-- name: Trouver la VM
-  hosts: localhost
-  connection: local
-  gather_facts: false
-  vars:
-    resource_group: planning-repas-rg
-    admin_user: azureuser
-    admin_password: "ChangeMoi-2026!"
-  tasks:
-    - name: Récupérer l'IP publique
-      azure.azcollection.azure_rm_publicipaddress_info:
-        resource_group: "{{ resource_group }}"
-      register: pip
-
-    - name: Ajouter la VM à l'inventaire
-      ansible.builtin.add_host:
-        name: azure
-        groups: azure
-        ansible_host: "{{ pip.publicipaddresses[0].ip_address }}"
-        ansible_user: "{{ admin_user }}"
-        ansible_password: "{{ admin_password }}"
-        ansible_become_password: "{{ admin_password }}"
-        ansible_ssh_common_args: "-o StrictHostKeyChecking=accept-new"
-
 - name: Déployer Planning Repas
-  hosts: azure
+  hosts: all
   become: true
-  vars_files:
-    - secrets.yml
+  
   vars:
     app_dir: "/home/{{ ansible_user }}/ProjetJava/skeleton-web-app-school"
     swap_size_mb: 4096
