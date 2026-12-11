@@ -1,15 +1,21 @@
-# Déploie Planning Repas sur la VM créée par create-vm.yml.
-# L'IP de la VM est lue directement dans Azure : aucun inventaire à gérer.
+# Installe Docker sur la VM créée par create-vm.yml, récupère l'image
+# aashiqq/2048.game et la lance sur le port 8080 (ouvert dans Azure).
 #
-# Usage (depuis skeleton-web-app-school/deploy) :
-#   ansible-playbook deploy.yml -e admin_password='<mot de passe de la VM>'
-- name: Déployer Planning Repas
+# Usage :
+#   ansible-playbook deploy-2048.yml -e admin_password='<mot de passe de la VM>'
+- name: Trouver la VM
   hosts: all
+  connection: local
+  gather_facts: false
   become: true
   
   vars:
-    app_dir: "/home/{{ ansible_user }}/ProjetJava/skeleton-web-app-school"
-    swap_size_mb: 4096
+    resource_group: planning-repas-rg
+    admin_user: azureuser
+    admin_password: "ChangeMoi-2026!"
+    image: aashiqq/2048.game
+    host_port: 8080        # port ouvert dans Azure (create-vm.yml)
+    container_port: 80     # port écouté dans le conteneur : à vérifier sur Docker Hub
 
   tasks:
     - name: Installer Docker
@@ -17,62 +23,23 @@
       args:
         creates: /usr/bin/docker
 
-    - name: Créer et activer le swap (1 Go de RAM : indispensable)
+    - name: Récupérer l'image
+      ansible.builtin.command: docker pull {{ image }}
+
+    - name: Relancer le conteneur
       ansible.builtin.shell: |
-        fallocate -l {{ swap_size_mb }}M /swapfile
-        chmod 600 /swapfile
-        mkswap /swapfile
-        swapon /swapfile
-        echo "/swapfile none swap sw 0 0" >> /etc/fstab
-      args:
-        creates: /swapfile
+        docker rm -f 2048 || true
+        docker run -d --name 2048 --restart unless-stopped -p {{ host_port }}:{{ container_port }} {{ image }}
 
-    - name: Créer le dossier de l'application
-      ansible.builtin.file:
-        path: "{{ app_dir }}"
-        state: directory
-        owner: "{{ ansible_user }}"
-
-    - name: Envoyer le code du projet
-      become: false
-      ansible.posix.synchronize:
-        src: "{{ playbook_dir }}/../"
-        dest: "{{ app_dir }}/"
-        rsync_opts:
-          - "--exclude=node_modules"
-          - "--exclude=dist"
-          - "--exclude=.angular"
-          - "--exclude=target"
-          - "--exclude=.env"
-          - "--exclude=deploy/secrets.yml"
-          - "--exclude=.DS_Store"
-          - "--exclude=img-readme"
-
-    - name: Écrire le fichier .env
-      ansible.builtin.copy:
-        dest: "{{ app_dir }}/.env"
-        owner: "{{ ansible_user }}"
-        mode: "0600"
-        content: |
-          DATABASE_NAME={{ database_name }}
-          DATABASE_USER={{ database_user }}
-          DATABASE_PASSWORD={{ database_password }}
-          GROQ_API_KEY={{ groq_api_key }}
-
-    - name: Construire et lancer les conteneurs (long la première fois)
-      ansible.builtin.command: docker compose -f docker-compose.prod.yml up -d --build
-      args:
-        chdir: "{{ app_dir }}"
-
-    - name: Attendre que l'API réponde
+    - name: Attendre que le jeu réponde
       ansible.builtin.uri:
-        url: "http://localhost:8080/api/recipes"
+        url: "http://localhost:{{ host_port }}"
         status_code: 200
-      register: api
-      until: api.status == 200
-      retries: 60
-      delay: 10
+      register: web
+      until: web.status == 200
+      retries: 12
+      delay: 5
 
     - name: Afficher l'URL
       ansible.builtin.debug:
-        msg: "Application en ligne : http://{{ ansible_host }}:8080"
+        msg: "Jeu en ligne : http://{{ ansible_host }}:{{ host_port }}"
